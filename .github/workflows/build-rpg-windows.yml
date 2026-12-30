@@ -1,0 +1,46 @@
+name: Build Horizon RPG (Windows x64)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-windows:
+    name: Build horizon-client.exe + horizon-prepare.exe
+    runs-on: windows-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain (latest stable >= 1.95)
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust build cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: horizon-rpg-fast-win-x64
+
+      - name: Build optimized Horizon RPG client & resource preparer
+        run: cargo build --locked --profile fast -p horizon-game -p horizon-prepare
+
+      - name: Package Windows x64 artifact
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/fast/horizon-client.exe dist/
+          Copy-Item target/fast/horizon-prepare.exe dist/
+          Copy-Item play-horizon-rpg.bat dist/
+          Copy-Item prepare-resources.bat dist/
+
+      - name: Upload Horizon RPG Windows x64 build
+        uses: actions/upload-artifact@v4
+        with:
+          name: horizon-rpg-windows-x64
+          path: dist/
+          retention-days: 30
