@@ -16,7 +16,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Rust toolchain (latest stable >= 1.95)
         uses: dtolnay/rust-toolchain@stable
@@ -39,7 +39,7 @@ jobs:
           Copy-Item prepare-resources.bat dist/
 
       - name: Upload Horizon RPG Windows x64 build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: horizon-rpg-windows-x64
           path: dist/
